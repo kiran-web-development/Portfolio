@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <form class="form" autocomplete="off">
+    <div class="control">
+      <h1>Sign In</h1>
+    </div>
+
+    <div class="control block-cube block-input">
+      <input name="yourname" id="yourname" type="text" placeholder="yourname" aria-label="yourname" title="yourname" />
+      <div class="bg-top">
+        <div class="bg-inner"></div>
+      </div>
+      <div class="bg-right">
+        <div class="bg-inner"></div>
+      </div>
+      <div class="bg">
+        <div class="bg-inner"></div>
+      </div>
+    </div>
+
+    <div class="control block-cube block-input">
+      <input name="password" id="password" type="date" aria-label="Enter your date of birth" title="Enter your date of birth" />
+      <div class="bg-top">
+        <div class="bg-inner"></div>
+      </div>
+      <div class="bg-right">
+        <div class="bg-inner"></div>
+      </div>
+      <div class="bg">
+        <div class="bg-inner"></div>
+      </div>
+    </div>
+    <div class="hint">Hint: Pick your date of birth from the calendar</div>
+
+    <div id="error-message" class="error-msg" role="alert"></div>
+    <div id="success-message" class="success-msg" role="status"></div>
+
+    <button class="btn block-cube block-cube-hover" type="button">
+      <div class="bg-top">
+        <div class="bg-inner"></div>
+      </div>
+      <div class="bg-right">
+        <div class="bg-inner"></div>
+      </div>
+      <div class="bg">
+        <div class="bg-inner"></div>
+      </div>
+      <div class="text">
+        Log In
+      </div>
+    </button>
+  </form>
+
+  <script src="script.js"></script>
+</body>
+
+</html>

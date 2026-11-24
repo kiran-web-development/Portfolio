@@ -1,0 +1,344 @@
+/* ========================================================
+   Theme: Romantic Love Color Palette Delight
+   Palette:
+     - Coral:          #FF6F61
+     - Light Pink:     #FFB6C1
+     - Orange Red:     #FF4500
+     - Lavender Blush: #FFF0F5
+     - Purple:         #800080
+   ======================================================== */
+
+*,
+::after,
+::before {
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  background: radial-gradient(ellipse at center, #2e0833 0%, #15021a 100%);
+  background-color: #15021a;
+  min-height: 100vh;
+  margin: 0;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #FFF0F5;
+  font-family: monospace, serif;
+  letter-spacing: 0.05em;
+}
+
+.form {
+  width: 100%;
+  max-width: 380px;
+  padding: 36px 20px 28px;
+  margin: auto;
+  box-sizing: border-box;
+}
+
+.form .control {
+  margin: 0 0 28px;
+}
+
+h1 {
+  font-size: 30px;
+  text-align: center;
+  letter-spacing: 0.08em;
+  background: linear-gradient(90deg, #FFF0F5 0%, #FFB6C1 50%, #FF6F61 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0 0 16px;
+}
+
+/* ========================================================
+   Inputs: Reverted to transparent with no direct borders
+   ======================================================== */
+.form .control input {
+  width: 100%;
+  padding: 16px 20px;
+  border: 0;
+  background: transparent;
+  color: #FFF0F5;
+  font-family: monospace, serif;
+  letter-spacing: 0.05em;
+  font-size: 18px;
+}
+
+.form .control input::placeholder {
+  color: rgba(255, 240, 245, 0.45);
+}
+
+.form .control input:hover,
+.form .control input:focus {
+  outline: none;
+  border: 0;
+}
+
+.form .control input[type="date"] {
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+.form .control input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.85;
+  filter: invert(1);
+  transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease;
+}
+
+.form .control input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  transform: scale(1.15);
+  filter: invert(0.8) sepia(100%) saturate(300%) hue-rotate(295deg);
+}
+
+.hint {
+  font-size: 13px;
+  color: #FFB6C1;
+  margin-top: -18px;
+  margin-bottom: 24px;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+  text-align: left;
+  padding-left: 4px;
+}
+
+.error-msg {
+  display: none;
+  background: rgba(255, 69, 0, 0.22);
+  border: 1px solid #FF4500;
+  color: #FFF0F5;
+  font-size: 13px;
+  padding: 10px 14px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+  letter-spacing: 0.05em;
+  animation: shake 0.3s ease-in-out;
+}
+
+.success-msg {
+  display: none;
+  background: rgba(255, 111, 97, 0.25);
+  border: 1px solid #FFB6C1;
+  color: #FFF0F5;
+  font-size: 14px;
+  padding: 12px 14px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  text-align: center;
+  letter-spacing: 0.05em;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+
+.form .btn {
+  width: 100%;
+  display: block;
+  padding: 16px 20px;
+  background: transparent;
+  outline: none;
+  border: 0;
+  color: #FFF0F5;
+  letter-spacing: 0.12em;
+  font-weight: bold;
+  font-family: monospace;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* ========================================================
+   3D Cube Geometry
+   ======================================================== */
+.block-cube {
+  position: relative;
+  transition: filter 0.25s ease-in-out;
+}
+
+.block-cube .bg-top {
+  position: absolute;
+  height: 12px;
+  background: linear-gradient(90deg, #800080 0%, #FF4500 40%, #FF6F61 75%, #FFB6C1 100%);
+  bottom: 100%;
+  left: 6px;
+  right: -6px;
+  transform: skew(-45deg, 0);
+  margin: 0;
+}
+
+.block-cube .bg-top .bg-inner {
+  bottom: 0;
+}
+
+.block-cube .bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, #800080 0%, #FF4500 40%, #FF6F61 75%, #FFB6C1 100%);
+}
+
+.block-cube .bg .bg-inner {
+  transition: all 0.2s ease-in-out;
+}
+
+.block-cube .bg-right {
+  position: absolute;
+  background: linear-gradient(180deg, #FF6F61 0%, #FF4500 100%);
+  top: -6px;
+  z-index: 0;
+  bottom: 6px;
+  width: 12px;
+  left: 100%;
+  transform: skew(0, -45deg);
+}
+
+.block-cube .bg-right .bg-inner {
+  left: 0;
+}
+
+.block-cube .bg-inner {
+  background: #200828;
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+}
+
+.block-cube .text {
+  position: relative;
+  z-index: 2;
+  text-shadow: 0 0 8px rgba(255, 111, 97, 0.4);
+}
+
+/* ========================================================
+   Input Block: Black borders on the sides, full color inside on focus
+   ======================================================== */
+.block-cube.block-input input {
+  position: relative;
+  z-index: 2;
+}
+
+/* The sides of the border are black */
+.block-cube.block-input .bg {
+  border: 2px solid #000000;
+}
+
+.block-cube.block-input .bg-top {
+  border-top: 2px solid #000000;
+  border-left: 2px solid #000000;
+  border-right: 2px solid #000000;
+}
+
+.block-cube.block-input .bg-right {
+  border-top: 2px solid #000000;
+  border-right: 2px solid #000000;
+  border-bottom: 2px solid #000000;
+}
+
+/* On focus: inside slides down and fills with all the romantic colors */
+.block-cube.block-input input:focus ~ .bg-right .bg-inner,
+.block-cube.block-input input:focus ~ .bg-top .bg-inner,
+.block-cube.block-input input:focus ~ .bg-inner .bg-inner,
+.block-cube.block-input input:focus ~ .bg .bg-inner {
+  top: 100%;
+  background: rgba(255, 182, 193, 0.5);
+}
+
+.block-cube.block-input .bg-top,
+.block-cube.block-input .bg-right,
+.block-cube.block-input .bg {
+  background: rgba(255, 111, 97, 0.45);
+  transition: background 0.2s ease-in-out;
+}
+
+.block-cube.block-input .bg-right .bg-inner,
+.block-cube.block-input .bg-top .bg-inner {
+  transition: all 0.2s ease-in-out;
+}
+
+.block-cube.block-input:focus .bg-top,
+.block-cube.block-input:focus .bg-right,
+.block-cube.block-input:focus .bg,
+.block-cube.block-input:hover .bg-top,
+.block-cube.block-input:hover .bg-right,
+.block-cube.block-input:hover .bg {
+  background: rgba(255, 182, 193, 0.85);
+}
+
+/* ========================================================
+   Button Cube Hover
+   ======================================================== */
+.block-cube.block-cube-hover:focus,
+.block-cube.block-cube-hover:hover {
+  filter: drop-shadow(0 0 12px rgba(255, 111, 97, 0.65));
+}
+
+.block-cube.block-cube-hover:focus .bg .bg-inner,
+.block-cube.block-cube-hover:hover .bg .bg-inner {
+  top: 100%;
+}
+
+/* ========================================================
+   Responsive Media Queries for Mobile & Smaller Devices
+   ======================================================== */
+@media (max-width: 480px) {
+  body {
+    padding: 16px 12px;
+  }
+
+  .form {
+    max-width: 320px;
+    padding: 24px 12px;
+  }
+
+  h1 {
+    font-size: 26px;
+    margin-bottom: 12px;
+  }
+
+  .form .control {
+    margin: 0 0 22px;
+  }
+
+  .form .control input {
+    font-size: 16px;
+    padding: 14px 16px;
+  }
+
+  .hint {
+    font-size: 12px;
+    margin-top: -14px;
+    margin-bottom: 20px;
+  }
+
+  .form .btn {
+    font-size: 16px;
+    padding: 14px 16px;
+  }
+
+  .block-cube .bg-top {
+    height: 10px;
+    left: 5px;
+    right: -5px;
+  }
+
+  .block-cube .bg-right {
+    top: -5px;
+    bottom: 5px;
+    width: 10px;
+  }
+}
