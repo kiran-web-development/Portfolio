@@ -7,6 +7,7 @@ export interface Review {
 
 export interface BlogPost {
   id: string;
+  sanityId?: string;
   title: string;
   content: string;
   category: string;

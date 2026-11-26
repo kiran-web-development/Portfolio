@@ -1,5 +1,6 @@
 import React from 'react';
 import { Instagram, Github, Linkedin, MessageCircle } from 'lucide-react';
+import { SOCIAL_LINKS } from '../config/socials';
 
 interface FooterProps {
   onNavClick?: (sectionId: string) => void;
@@ -18,61 +19,87 @@ export const Footer: React.FC<FooterProps> = ({ onNavClick }) => {
     }
   };
 
-  const githubLink = 'https://github.com/mennikiran';
-
   return (
     <div className="w-full">
       {/* Divider line for Footer */}
-      <div className="w-full h-[1px] bg-[#D7E2EA]/10 my-8"></div>
+      <div className="w-full h-[1px] bg-[var(--divider)] my-8" />
 
-      <footer className="flex flex-col sm:flex-row justify-between items-center gap-6 pb-6 select-none text-[#D7E2EA]">
+      <footer className="w-full flex flex-col sm:flex-row justify-between items-center gap-6 pb-6 select-none text-[var(--text-primary)]">
         {/* Logo & Socials Stack */}
         <div className="flex flex-col items-center sm:items-start gap-3">
           <a
-            href={githubLink}
+            href={SOCIAL_LINKS.githubTech.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#D7E2EA] text-xl font-bold uppercase tracking-wider hover:opacity-75 transition-opacity"
+            className="text-[var(--text-primary)] text-xl font-bold uppercase tracking-wider hover:text-[var(--accent)] transition-colors"
           >
             kiran
           </a>
-          {/* Social Links */}
-          <div className="flex gap-4">
+          {/* Social Links (Tech vs. Personal reconciled cleanly) */}
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
             <a
-              href="https://instagram.com/mennikiran"
+              href={SOCIAL_LINKS.githubTech.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#D7E2EA]/60 hover:text-white transition-colors duration-200"
-              aria-label="Instagram"
+              className="text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-200 inline-flex items-center gap-1 text-xs font-medium"
+              aria-label={SOCIAL_LINKS.githubTech.label}
+              title={SOCIAL_LINKS.githubTech.label}
             >
-              <Instagram size={18} />
+              <Github size={16} aria-hidden="true" />
+              <span>Tech</span>
             </a>
             <a
-              href="https://wa.me/919390227632"
+              href={SOCIAL_LINKS.githubPersonal.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#D7E2EA]/60 hover:text-[#25D366] transition-colors duration-200"
+              className="text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-200 inline-flex items-center gap-1 text-xs font-medium"
+              aria-label={SOCIAL_LINKS.githubPersonal.label}
+              title={SOCIAL_LINKS.githubPersonal.label}
+            >
+              <Github size={16} aria-hidden="true" />
+              <span>Personal</span>
+            </a>
+            <a
+              href={SOCIAL_LINKS.instagramTech.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-200 inline-flex items-center gap-1 text-xs font-medium"
+              aria-label={SOCIAL_LINKS.instagramTech.label}
+              title={SOCIAL_LINKS.instagramTech.label}
+            >
+              <Instagram size={16} aria-hidden="true" />
+              <span>Tech</span>
+            </a>
+            <a
+              href={SOCIAL_LINKS.instagramPersonal.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--text-secondary)] hover:text-[var(--accent)] transition-colors duration-200 inline-flex items-center gap-1 text-xs font-medium"
+              aria-label={SOCIAL_LINKS.instagramPersonal.label}
+              title={SOCIAL_LINKS.instagramPersonal.label}
+            >
+              <Instagram size={16} aria-hidden="true" />
+              <span>Personal</span>
+            </a>
+            <a
+              href={SOCIAL_LINKS.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[var(--text-secondary)] hover:text-[#25D366] transition-colors duration-200"
               aria-label="WhatsApp Channel"
+              title="WhatsApp"
             >
-              <MessageCircle size={18} />
+              <MessageCircle size={18} aria-hidden="true" />
             </a>
             <a
-              href={githubLink}
+              href={SOCIAL_LINKS.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#D7E2EA]/60 hover:text-white transition-colors duration-200"
-              aria-label="GitHub"
-            >
-              <Github size={18} />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/mennikiran"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#D7E2EA]/60 hover:text-[#0077B5] transition-colors duration-200"
+              className="text-[var(--text-secondary)] hover:text-[#0077B5] transition-colors duration-200"
               aria-label="LinkedIn"
+              title="LinkedIn"
             >
-              <Linkedin size={18} />
+              <Linkedin size={18} aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -82,41 +109,41 @@ export const Footer: React.FC<FooterProps> = ({ onNavClick }) => {
           <a
             href="#about"
             onClick={(e) => handleLinkClick(e, 'about')}
-            className="text-[#D7E2EA]/60 hover:text-[#D7E2EA] text-sm uppercase tracking-widest font-medium transition-colors"
+            className="text-[var(--text-secondary)] hover:text-[var(--accent)] text-sm uppercase tracking-widest font-medium transition-colors"
           >
             About
           </a>
           <a
             href="#skills"
             onClick={(e) => handleLinkClick(e, 'skills')}
-            className="text-[#D7E2EA]/60 hover:text-[#D7E2EA] text-sm uppercase tracking-widest font-medium transition-colors"
+            className="text-[var(--text-secondary)] hover:text-[var(--accent)] text-sm uppercase tracking-widest font-medium transition-colors"
           >
             Skills
           </a>
           <a
             href="#projects"
             onClick={(e) => handleLinkClick(e, 'projects')}
-            className="text-[#D7E2EA]/60 hover:text-[#D7E2EA] text-sm uppercase tracking-widest font-medium transition-colors"
+            className="text-[var(--text-secondary)] hover:text-[var(--accent)] text-sm uppercase tracking-widest font-medium transition-colors"
           >
             Projects
           </a>
           <a
             href="#contact"
             onClick={(e) => handleLinkClick(e, 'contact')}
-            className="text-[#D7E2EA]/60 hover:text-[#D7E2EA] text-sm uppercase tracking-widest font-medium transition-colors"
+            className="text-[var(--text-secondary)] hover:text-[var(--accent)] text-sm uppercase tracking-widest font-medium transition-colors"
           >
             Contact
           </a>
         </div>
 
         {/* Copyright Deck */}
-        <div className="text-sm text-[#D7E2EA]/40 font-light text-center sm:text-right">
+        <div className="text-sm text-[var(--text-muted)] font-normal text-center sm:text-right">
           with love{' '}
           <a
-            href={githubLink}
+            href={SOCIAL_LINKS.githubTech.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-[#D7E2EA] font-semibold underline hover:text-white transition-colors"
+            className="text-[var(--text-primary)] font-semibold underline hover:text-[var(--accent)] transition-colors"
           >
             kiran
           </a>{' '}

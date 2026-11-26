@@ -1,13 +1,26 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 
+const MOTION_ELEMENTS = {
+  div: motion.div,
+  nav: motion.nav,
+  section: motion.section,
+  header: motion.header,
+  footer: motion.footer,
+  article: motion.article,
+  p: motion.p,
+  span: motion.span,
+} as const;
+
+type SupportedTag = keyof typeof MOTION_ELEMENTS;
+
 interface FadeInProps {
   children: React.ReactNode;
   delay?: number;
   duration?: number;
   x?: number;
   y?: number;
-  as?: keyof JSX.IntrinsicElements;
+  as?: SupportedTag;
   className?: string;
 }
 
@@ -20,8 +33,7 @@ export const FadeIn: React.FC<FadeInProps> = ({
   as = 'div',
   className = '',
 }) => {
-  // Use motion.create to make a dynamic motion component based on the HTML tag
-  const MotionComponent = React.useMemo(() => motion.create(as as any), [as]);
+  const MotionComponent = MOTION_ELEMENTS[as];
 
   return (
     <MotionComponent

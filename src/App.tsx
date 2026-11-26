@@ -1,5 +1,18 @@
-import { useState, useEffect } from 'react';
-import { sanityClient } from './sanityClient';
+import { useState, useEffect, useCallback } from 'react';
+import { MotionConfig } from 'framer-motion';
+import {
+  sanityClient,
+  createSanityWriteClient,
+  verifySanityToken,
+  type SanityHeroData,
+  type SanityAboutData,
+  type SanitySkillCategory,
+  type SanityProject,
+  type SanityBlogDoc,
+} from './sanityClient';
+import BackgroundStack from './components/BackgroundStack';
+import ThemeAndMotionBar, { type ThemeMode } from './components/ThemeAndMotionBar';
+import { usePageTextScramble } from './utils/textScramble';
 import HeroSection from './components/HeroSection';
 import MarqueeSection from './components/MarqueeSection';
 import AboutSection from './components/AboutSection';
@@ -8,8 +21,16 @@ import ProjectsSection from './components/ProjectsSection';
 import ContactSection from './components/ContactSection';
 import BlogHome from './components/BlogHome';
 import BlogPostDetail from './components/BlogPostDetail';
-import BlogDashboard from './components/BlogDashboard';
+import BlogDashboard, { type DashboardAuthSession } from './components/BlogDashboard';
 import type { BlogPost, Review } from './types/blog';
+import {
+  parseRouteFromLocation,
+  buildPathForRoute,
+  type AppView,
+} from './utils/routing';
+
+const SESSION_AUTH_KEY = 'kiran_sanity_dashboard_session';
+const THEME_STORAGE_KEY = 'kiran_portfolio_theme';
 
 // Preloaded default blogs to match Menni Kiran Kumar's background
 const DEFAULT_POSTS: BlogPost[] = [
@@ -63,30 +84,123 @@ const DEFAULT_POSTS: BlogPost[] = [
   },
 ];
 
-function App() {
-  const [currentView, setCurrentView] = useState<'portfolio' | 'blog' | 'dashboard' | 'post'>('portfolio');
-  const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [heroData, setHeroData] = useState<any>(null);
-  const [aboutData, setAboutData] = useState<any>(null);
-  const [skillsData, setSkillsData] = useState<any[] | null>(null);
-  const [projectsData, setProjectsData] = useState<any[] | null>(null);
-
-  // Load posts from localStorage or set defaults, then overlay Sanity
-  useEffect(() => {
-    const saved = localStorage.getItem('kiran_blog_posts');
-    let localPosts = DEFAULT_POSTS;
-    if (saved) {
-      try {
-        localPosts = JSON.parse(saved);
-      } catch (e) {
-        localPosts = DEFAULT_POSTS;
+function loadInitialPosts(): BlogPost[] {
+  const saved = localStorage.getItem('kiran_blog_posts');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
       }
-    } else {
-      localStorage.setItem('kiran_blog_posts', JSON.stringify(DEFAULT_POSTS));
+    } catch {
+      // Fall back to default posts if stored JSON is malformed
     }
-    setPosts(localPosts);
+  }
+  localStorage.setItem('kiran_blog_posts', JSON.stringify(DEFAULT_POSTS));
+  return DEFAULT_POSTS;
+}
 
+function getInitialTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  } catch {
+    return 'dark';
+  }
+}
+
+function getInitialReducedMotion(): boolean {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  } catch {
+    return false;
+  }
+}
+
+function loadSavedSession(): DashboardAuthSession | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_AUTH_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed?.token && parsed?.user?.id) return parsed;
+  } catch {
+    // Ignore malformed session storage
+  }
+  return null;
+}
+
+function App() {
+  const initialRoute = parseRouteFromLocation(window.location.pathname);
+  const [currentView, setCurrentView] = useState<AppView>(initialRoute.view);
+  const [selectedPostId, setSelectedPostId] = useState<string | null>(initialRoute.postId);
+  const [posts, setPosts] = useState<BlogPost[]>(loadInitialPosts);
+  const [heroData, setHeroData] = useState<SanityHeroData | null>(null);
+  const [aboutData, setAboutData] = useState<SanityAboutData | null>(null);
+  const [skillsData, setSkillsData] = useState<SanitySkillCategory[] | null>(null);
+  const [projectsData, setProjectsData] = useState<SanityProject[] | null>(null);
+
+  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [motionPaused, setMotionPaused] = useState<boolean>(getInitialReducedMotion);
+
+  const [authSession, setAuthSession] = useState<DashboardAuthSession | null>(loadSavedSession);
+  const [authBusy, setAuthBusy] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [cmsNotice, setCmsNotice] = useState<string | null>(null);
+
+  // Sync theme attribute & color-scheme CSS property
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.style.colorScheme = theme;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [theme]);
+
+  // Sync motion pause attribute & listen for OS reduced-motion preference changes
+  useEffect(() => {
+    document.documentElement.setAttribute('data-motion-paused', String(motionPaused));
+  }, [motionPaused]);
+
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = (e: MediaQueryListEvent) => setMotionPaused(e.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  // Sync browser Back / Forward navigation with view state
+  useEffect(() => {
+    const handlePopState = () => {
+      const next = parseRouteFromLocation(window.location.pathname);
+      setCurrentView(next.view);
+      setSelectedPostId(next.postId);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigateTo = useCallback((view: AppView, postId: string | null = null) => {
+    const targetPath = buildPathForRoute(view, postId);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ view, postId }, '', targetPath);
+    }
+    setCurrentView(view);
+    setSelectedPostId(postId);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  // Ponytail-style full-page text scramble on scroll & view switches
+  usePageTextScramble(
+    `${currentView}:${selectedPostId || ''}:${authSession ? 'auth' : 'guest'}`,
+    motionPaused
+  );
+
+  // Fetch Sanity CMS data and subscribe to live updates
+  useEffect(() => {
     const fetchData = async () => {
       try {
         const hero = await sanityClient.fetch(`*[_type == "hero"][0] {
@@ -114,23 +228,24 @@ function App() {
         }`);
         if (projects && projects.length > 0) setProjectsData(projects);
 
-        const blogs = await sanityClient.fetch(`*[_type == "blogPost"] | order(date desc) {
+        const blogs = await sanityClient.fetch<SanityBlogDoc[]>(`*[_type == "blogPost"] | order(date desc) {
           ...,
           "imageUrl": coverImage.asset->url
         }`);
         if (blogs && blogs.length > 0) {
-          const mappedBlogs = blogs.map((b: any) => ({
+          const mappedBlogs: BlogPost[] = blogs.map((b: SanityBlogDoc) => ({
             id: b.slug?.current || b._id,
+            sanityId: b._id,
             title: b.title,
             category: b.category,
             readTime: b.readTime,
             date: b.date,
-            image: b.imageUrl,
+            image: b.imageUrl || DEFAULT_POSTS[0].image,
             status: b.status || 'published',
             views: b.views || 0,
             likes: b.likes || 0,
             content: b.content,
-            reviews: b.reviews || []
+            reviews: b.reviews || [],
           }));
           setPosts(mappedBlogs);
         }
@@ -141,7 +256,6 @@ function App() {
 
     fetchData();
 
-    // Listen for real-time updates
     const subscription = sanityClient
       .listen(`*[_type in ["hero", "about", "skillCategory", "project", "blogPost"]]`)
       .subscribe(() => {
@@ -153,10 +267,34 @@ function App() {
     };
   }, []);
 
-  // Save helper
   const savePosts = (updatedPosts: BlogPost[]) => {
     setPosts(updatedPosts);
     localStorage.setItem('kiran_blog_posts', JSON.stringify(updatedPosts));
+  };
+
+  const handleSignIn = async (token: string) => {
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      const user = await verifySanityToken(token);
+      const nextSession: DashboardAuthSession = { user, token: token.trim() };
+      setAuthSession(nextSession);
+      sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify(nextSession));
+      setCmsNotice('Authenticated with Sanity CMS. Live dashboard writes enabled.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : null;
+      setAuthError(
+        msg || 'Authentication failed. Check your Sanity API token and CORS settings.'
+      );
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handleSignOut = () => {
+    setAuthSession(null);
+    setCmsNotice(null);
+    sessionStorage.removeItem(SESSION_AUTH_KEY);
   };
 
   const handleScrollToContact = () => {
@@ -167,11 +305,16 @@ function App() {
   };
 
   const handleNavClick = (id: string) => {
-    setCurrentView('portfolio');
-    setTimeout(() => {
-      const el = document.getElementById(id);
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
+    if (currentView !== 'portfolio') {
+      navigateTo('portfolio');
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+      return;
+    }
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   // 1. Increment Views & Select Post
@@ -180,9 +323,7 @@ function App() {
       p.id === id ? { ...p, views: p.views + 1 } : p
     );
     savePosts(updated);
-    setSelectedPostId(id);
-    setCurrentView('post');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    navigateTo('post', id);
   };
 
   // 2. Click Like
@@ -201,11 +342,18 @@ function App() {
     savePosts(updated);
   };
 
-  // 4. Create Article
-  const handleCreatePost = (newPost: Omit<BlogPost, 'id' | 'views' | 'likes' | 'reviews' | 'date'>) => {
+  // 4. Create Article (gated behind verified Sanity authSession)
+  const handleCreatePost = async (
+    newPost: Omit<BlogPost, 'id' | 'views' | 'likes' | 'reviews' | 'date'>
+  ) => {
+    if (!authSession) return;
+    const slug =
+      newPost.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') +
+      '-' +
+      Date.now();
     const post: BlogPost = {
       ...newPost,
-      id: newPost.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '') + '-' + Date.now(),
+      id: slug,
       views: Math.floor(Math.random() * 50) + 10,
       likes: Math.floor(Math.random() * 5) + 2,
       reviews: [],
@@ -216,121 +364,209 @@ function App() {
       }),
     };
     savePosts([post, ...posts]);
+
+    try {
+      const writeClient = createSanityWriteClient(authSession.token);
+      const created = await writeClient.create({
+        _type: 'blogPost',
+        title: post.title,
+        slug: { _type: 'slug', current: slug },
+        category: post.category,
+        readTime: post.readTime,
+        date: post.date,
+        status: post.status,
+        views: post.views,
+        likes: post.likes,
+        content: post.content,
+        reviews: [],
+      });
+      setPosts((prev) => {
+        const next = prev.map((item) =>
+          item.id === slug ? { ...item, sanityId: created._id } : item
+        );
+        localStorage.setItem('kiran_blog_posts', JSON.stringify(next));
+        return next;
+      });
+      setCmsNotice(`Saved "${post.title}" to Sanity CMS and local storage.`);
+    } catch {
+      setCmsNotice('Saved locally; Sanity write failed (check editor token permissions).');
+    }
   };
 
   // 5. Update Article
-  const handleUpdatePost = (updatedPost: BlogPost) => {
+  const handleUpdatePost = async (updatedPost: BlogPost) => {
+    if (!authSession) return;
     const updated = posts.map((p) => (p.id === updatedPost.id ? updatedPost : p));
     savePosts(updated);
+
+    if (updatedPost.sanityId) {
+      try {
+        const writeClient = createSanityWriteClient(authSession.token);
+        await writeClient
+          .patch(updatedPost.sanityId)
+          .set({
+            title: updatedPost.title,
+            category: updatedPost.category,
+            readTime: updatedPost.readTime,
+            content: updatedPost.content,
+            status: updatedPost.status,
+          })
+          .commit();
+        setCmsNotice(`Updated "${updatedPost.title}" in Sanity CMS.`);
+      } catch {
+        setCmsNotice('Updated locally; Sanity patch failed (check editor token permissions).');
+      }
+    }
   };
 
   // 6. Delete Article
-  const handleDeletePost = (id: string) => {
+  const handleDeletePost = async (id: string) => {
+    if (!authSession) return;
+    const target = posts.find((p) => p.id === id);
     if (window.confirm('Are you sure you want to delete this article?')) {
       const updated = posts.filter((p) => p.id !== id);
       savePosts(updated);
+
+      if (target?.sanityId) {
+        try {
+          const writeClient = createSanityWriteClient(authSession.token);
+          await writeClient.delete(target.sanityId);
+          setCmsNotice(`Deleted "${target.title}" from Sanity CMS.`);
+        } catch {
+          setCmsNotice('Deleted locally; Sanity delete failed (check editor token permissions).');
+        }
+      }
     }
   };
 
   // 7. Toggle published/draft status
-  const handleToggleStatus = (id: string) => {
+  const handleToggleStatus = async (id: string) => {
+    if (!authSession) return;
+    const target = posts.find((p) => p.id === id);
+    if (!target) return;
+    const nextStatus = target.status === 'published' ? ('draft' as const) : ('published' as const);
     const updated = posts.map((p) =>
-      p.id === id ? { ...p, status: p.status === 'published' ? 'draft' as const : 'published' as const } : p
+      p.id === id ? { ...p, status: nextStatus } : p
     );
     savePosts(updated);
+
+    if (target.sanityId) {
+      try {
+        const writeClient = createSanityWriteClient(authSession.token);
+        await writeClient.patch(target.sanityId).set({ status: nextStatus }).commit();
+        setCmsNotice(`Updated "${target.title}" status to ${nextStatus} in Sanity CMS.`);
+      } catch {
+        setCmsNotice('Updated status locally; Sanity patch failed.');
+      }
+    }
   };
 
   const selectedPost = posts.find((p) => p.id === selectedPostId);
 
-  // SPA Views switcher
-  if (currentView === 'blog') {
-    return (
-      <BlogHome
-        posts={posts}
-        onPostSelect={handlePostSelect}
-        onGoBack={() => {
-          setCurrentView('portfolio');
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }}
-        onGoToDashboard={() => {
-          setCurrentView('dashboard');
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }}
-        onNavClick={handleNavClick}
-      />
-    );
-  }
+  const renderActiveView = () => {
+    if (currentView === 'blog') {
+      return (
+        <BlogHome
+          posts={posts}
+          onPostSelect={handlePostSelect}
+          onGoBack={() => navigateTo('portfolio')}
+          onGoToDashboard={() => navigateTo('dashboard')}
+          onNavClick={handleNavClick}
+        />
+      );
+    }
 
-  if (currentView === 'post' && selectedPost) {
-    return (
-      <BlogPostDetail
-        post={selectedPost}
-        onGoBack={() => {
-          setCurrentView('blog');
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }}
-        onGoToDashboard={() => {
-          setCurrentView('dashboard');
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }}
-        onLike={handleLikePost}
-        onAddReview={handleAddReview}
-        onNavClick={handleNavClick}
-      />
-    );
-  }
+    if (currentView === 'post') {
+      if (selectedPost) {
+        return (
+          <BlogPostDetail
+            post={selectedPost}
+            onGoBack={() => navigateTo('blog')}
+            onGoToDashboard={() => navigateTo('dashboard')}
+            onLike={handleLikePost}
+            onAddReview={handleAddReview}
+            onNavClick={handleNavClick}
+          />
+        );
+      }
 
-  if (currentView === 'dashboard') {
-    return (
-      <BlogDashboard
-        posts={posts}
-        onGoBack={() => {
-          setCurrentView('blog');
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }}
-        onCreatePost={handleCreatePost}
-        onUpdatePost={handleUpdatePost}
-        onDeletePost={handleDeletePost}
-        onToggleStatus={handleToggleStatus}
-        onNavClick={handleNavClick}
-      />
-    );
-  }
+      return (
+        <div className="min-h-screen w-full px-[clamp(14px,2vw,28px)] pt-24 pb-20 flex items-center justify-center">
+          <div className="ios-glass-card p-8 text-center max-w-md w-full flex flex-col gap-4">
+            <h2 className="text-xl font-black uppercase tracking-wider">Article Not Found</h2>
+            <p className="text-sm text-[var(--text-secondary)]">
+              The requested blog post could not be located.
+            </p>
+            <button
+              type="button"
+              onClick={() => navigateTo('blog')}
+              className="ios-cta rounded-full py-2.5 px-6 text-xs uppercase tracking-widest font-semibold cursor-pointer min-h-[44px]"
+            >
+              Back to Blog Feed
+            </button>
+          </div>
+        </div>
+      );
+    }
 
-  // Default: Landing Portfolio Page
+    if (currentView === 'dashboard') {
+      return (
+        <BlogDashboard
+          posts={posts}
+          authSession={authSession}
+          authBusy={authBusy}
+          authError={authError}
+          cmsNotice={cmsNotice}
+          onSignIn={handleSignIn}
+          onSignOut={handleSignOut}
+          onGoBack={() => navigateTo('blog')}
+          onCreatePost={handleCreatePost}
+          onUpdatePost={handleUpdatePost}
+          onDeletePost={handleDeletePost}
+          onToggleStatus={handleToggleStatus}
+          onNavClick={handleNavClick}
+        />
+      );
+    }
+
+    return (
+      <>
+        <HeroSection
+          heroData={heroData}
+          onContactClick={handleScrollToContact}
+          onNavClick={(id) => {
+            const el = document.getElementById(id);
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }}
+          onBlogClick={() => navigateTo('blog')}
+        />
+        <MarqueeSection resumeFileUrl={heroData?.resumeFileUrl} />
+        <AboutSection aboutData={aboutData} onContactClick={handleScrollToContact} />
+        <SkillsSection skills={skillsData || undefined} />
+        <ProjectsSection projects={projectsData || undefined} />
+        <ContactSection onNavClick={handleNavClick} />
+      </>
+    );
+  };
+
   return (
-    <div className="w-full min-h-screen bg-[#0C0C0C] text-[#D7E2EA] overflow-x-clip relative select-none">
-      {/* Hero Section */}
-      <HeroSection
-        heroData={heroData}
-        onContactClick={handleScrollToContact}
-        onNavClick={(id) => {
-          const el = document.getElementById(id);
-          if (el) el.scrollIntoView({ behavior: 'smooth' });
-        }}
-        onBlogClick={() => {
-          setCurrentView('blog');
-          window.scrollTo({ top: 0, behavior: 'instant' });
-        }}
+    <MotionConfig reducedMotion={motionPaused ? 'user' : 'never'}>
+      <BackgroundStack theme={theme} motionPaused={motionPaused} />
+
+      <ThemeAndMotionBar
+        theme={theme}
+        onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+        motionPaused={motionPaused}
+        onToggleMotion={() => setMotionPaused((prev) => !prev)}
       />
 
-      {/* MarqueeSection - pass the resolved resume file url */}
-      <MarqueeSection resumeFileUrl={heroData?.resumeFileUrl} />
-
-      {/* About Section */}
-      <AboutSection aboutData={aboutData} onContactClick={handleScrollToContact} />
-
-      {/* Skills Section */}
-      <SkillsSection skills={skillsData || undefined} />
-
-      {/* Projects Section */}
-      <ProjectsSection projects={projectsData || undefined} />
-
-      {/* Contact, Footer & Copyright Section */}
-      <ContactSection
-        onNavClick={handleNavClick}
-      />
-    </div>
+      <main
+        id="app-shell"
+        className="w-full min-h-screen text-[var(--text-primary)] overflow-x-clip relative z-10"
+      >
+        {renderActiveView()}
+      </main>
+    </MotionConfig>
   );
 }
 

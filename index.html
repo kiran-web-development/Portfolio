@@ -2,22 +2,36 @@
 <html lang="en">
   <head>
     <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-WS9KLC1LFQ"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-WS9KLC1LFQ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
 
-  gtag('config', 'G-WS9KLC1LFQ');
-</script>
+      gtag('config', 'G-WS9KLC1LFQ');
+    </script>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('kiran_portfolio_theme');
+          var theme = saved === 'light' || saved === 'dark'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+          document.documentElement.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Menni Kiran Kumar</title>
-    <meta name="description" content="Portfolio of Kiran, a 3D Creator driven by crafting striking and unforgettable projects including 3D modeling, rendering, and motion design." />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <title>Menni Kiran Kumar — Web Developer, UI/UX Designer &amp; AI Builder</title>
+    <meta
+      name="description"
+      content="Portfolio of Menni Kiran Kumar — Full-Stack Web Developer, UI/UX Designer, and AI & Data Science builder crafting interactive web experiences, computer vision apps, and visual media."
+    />
   </head>
   <body>
     <div id="root"></div>

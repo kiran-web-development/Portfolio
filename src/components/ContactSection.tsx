@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Mail, Instagram, Github, Linkedin, MessageCircle, Send } from 'lucide-react';
 import FadeIn from './FadeIn';
 import Footer from './Footer';
+import { SOCIAL_LINKS } from '../config/socials';
 
 interface ContactSectionProps {
   onNavClick?: (sectionId: string) => void;
@@ -22,16 +23,12 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onNavClick }) =>
     }
   };
 
-
-
-  const githubLink = 'https://github.com/mennikiran';
-
   return (
     <section
       id="contact"
-      className="bg-[#0C0C0C] text-[#D7E2EA] rounded-t-[40px] sm:rounded-t-[50px] md:rounded-t-[60px] px-6 sm:px-10 md:px-16 pt-24 pb-10 relative z-20 -mt-10 sm:-mt-12 md:-mt-14 border-t border-[#D7E2EA]/10"
+      className="bg-transparent text-[var(--text-primary)] px-[clamp(14px,2vw,28px)] pt-20 pb-10 relative z-20 border-t border-[var(--divider)]"
     >
-      <div className="max-w-5xl mx-auto flex flex-col">
+      <div className="w-full flex flex-col">
         {/* Section Heading */}
         <FadeIn delay={0} y={40}>
           <h2 className="hero-heading font-black uppercase text-center text-[3rem] sm:text-[10vw] md:text-[130px] leading-none mb-16 select-none pointer-events-none">
@@ -44,84 +41,95 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onNavClick }) =>
           {/* Left Side: Info & Socials */}
           <FadeIn delay={0.15} y={30} className="flex flex-col justify-between gap-10">
             <div className="flex flex-col gap-6">
-              <h3 className="text-xl sm:text-2xl font-semibold uppercase tracking-wider text-[#D7E2EA]">
+              <h3 className="text-xl sm:text-2xl font-semibold uppercase tracking-wider text-[var(--text-primary)]">
                 Let&apos;s Connect
               </h3>
-              <p className="text-[#D7E2EA]/70 font-light leading-relaxed max-w-md">
+              <p className="text-[var(--text-secondary)] font-normal leading-relaxed max-w-md">
                 Have a project in mind, want to discuss software development opportunities, or just say hello? Feel free to reach out!
               </p>
 
               {/* Direct Info */}
               <div className="flex flex-col gap-4 mt-4">
                 <a
-                  href="mailto:mennikiran@gmail.com"
-                  className="flex items-center gap-3 text-[#D7E2EA]/85 hover:text-white transition-colors duration-200"
+                  href={`mailto:${SOCIAL_LINKS.email}`}
+                  className="flex items-center gap-3 text-[var(--text-primary)] hover:text-[var(--accent)] transition-colors duration-200 w-fit"
                 >
-                  <Mail size={20} className="text-[#BBCCD7]" />
-                  <span>mennikiran@gmail.com</span>
+                  <Mail size={20} className="text-[var(--accent)]" aria-hidden="true" />
+                  <span>{SOCIAL_LINKS.email}</span>
                 </a>
-                {/*<a
-                  href="tel:+919390227632"
-                  className="flex items-center gap-3 text-[#D7E2EA]/85 hover:text-white transition-colors duration-200"
-                >
-                  <Phone size={20} className="text-[#BBCCD7]" />
-                  <span>+91 9390227632</span>
-                </a>
-                <div className="flex items-center gap-3 text-[#D7E2EA]/85 select-none">
-                  <MapPin size={20} className="text-[#BBCCD7]" />
-                  <span>Chittoor, India</span>
-                </div>*/}
               </div>
             </div>
 
             {/* Social Media Link Array */}
             <div className="flex flex-col gap-4">
-              <h4 className="text-sm uppercase tracking-widest text-[#D7E2EA]/60 font-medium">
+              <h4 className="text-sm uppercase tracking-widest text-[var(--text-muted)] font-semibold">
                 Follow Me
               </h4>
-              <div className="flex flex-wrap gap-4">
-                {/* Instagram */}
+              <div className="flex flex-wrap gap-3">
                 <a
-                  href="https://instagram.com/mennikiran"
+                  href={SOCIAL_LINKS.githubTech.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-12 h-12 rounded-full border border-[#D7E2EA]/20 flex items-center justify-center text-[#D7E2EA] hover:bg-white hover:text-black hover:border-white transition-all duration-300"
-                  aria-label="Instagram"
+                  className="ios-glass-pill px-4 py-2.5 rounded-full inline-flex items-center gap-2 text-xs font-semibold min-h-[44px]"
+                  aria-label={SOCIAL_LINKS.githubTech.label}
                 >
-                  <Instagram size={20} />
+                  <Github size={16} aria-hidden="true" />
+                  <span>GitHub · {SOCIAL_LINKS.githubTech.shortLabel}</span>
                 </a>
 
-                {/* WhatsApp Channel */}
                 <a
-                  href="https://wa.me/919390227632"
+                  href={SOCIAL_LINKS.githubPersonal.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-12 h-12 rounded-full border border-[#D7E2EA]/20 flex items-center justify-center text-[#D7E2EA] hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-all duration-300"
+                  className="ios-glass-pill px-4 py-2.5 rounded-full inline-flex items-center gap-2 text-xs font-semibold min-h-[44px]"
+                  aria-label={SOCIAL_LINKS.githubPersonal.label}
+                >
+                  <Github size={16} aria-hidden="true" />
+                  <span>GitHub · {SOCIAL_LINKS.githubPersonal.shortLabel}</span>
+                </a>
+
+                <a
+                  href={SOCIAL_LINKS.instagramTech.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ios-glass-pill px-4 py-2.5 rounded-full inline-flex items-center gap-2 text-xs font-semibold min-h-[44px]"
+                  aria-label={SOCIAL_LINKS.instagramTech.label}
+                >
+                  <Instagram size={16} aria-hidden="true" />
+                  <span>IG · {SOCIAL_LINKS.instagramTech.shortLabel}</span>
+                </a>
+
+                <a
+                  href={SOCIAL_LINKS.instagramPersonal.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ios-glass-pill px-4 py-2.5 rounded-full inline-flex items-center gap-2 text-xs font-semibold min-h-[44px]"
+                  aria-label={SOCIAL_LINKS.instagramPersonal.label}
+                >
+                  <Instagram size={16} aria-hidden="true" />
+                  <span>IG · {SOCIAL_LINKS.instagramPersonal.shortLabel}</span>
+                </a>
+
+                <a
+                  href={SOCIAL_LINKS.whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="ios-glass-pill w-11 h-11 rounded-full flex items-center justify-center hover:text-[#25D366]"
                   aria-label="WhatsApp Channel"
+                  title="WhatsApp"
                 >
-                  <MessageCircle size={20} />
+                  <MessageCircle size={18} aria-hidden="true" />
                 </a>
 
-                {/* GitHub */}
                 <a
-                  href={githubLink}
+                  href={SOCIAL_LINKS.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-12 h-12 rounded-full border border-[#D7E2EA]/20 flex items-center justify-center text-[#D7E2EA] hover:bg-white hover:text-black hover:border-white transition-all duration-300"
-                  aria-label="GitHub"
-                >
-                  <Github size={20} />
-                </a>
-
-                {/* LinkedIn */}
-                <a
-                  href="https://www.linkedin.com/in/mennikiran"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-12 h-12 rounded-full border border-[#D7E2EA]/20 flex items-center justify-center text-[#D7E2EA] hover:bg-[#0077B5] hover:text-white hover:border-[#0077B5] transition-all duration-300"
+                  className="ios-glass-pill w-11 h-11 rounded-full flex items-center justify-center hover:text-[#0077B5]"
                   aria-label="LinkedIn"
+                  title="LinkedIn"
                 >
-                  <Linkedin size={20} />
+                  <Linkedin size={18} aria-hidden="true" />
                 </a>
               </div>
             </div>
@@ -129,9 +137,11 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onNavClick }) =>
 
           {/* Right Side: Form */}
           <FadeIn delay={0.3} y={30}>
-            <form onSubmit={handleSubmit} className="flex flex-col gap-5 w-full bg-[#0C0C0C] border border-[#D7E2EA]/10 p-6 sm:p-8 rounded-[30px]">
+            <form onSubmit={handleSubmit} className="ios-glass-card flex flex-col gap-5 w-full p-6 sm:p-8">
               <div className="flex flex-col gap-2">
-                <label htmlFor="name" className="text-xs uppercase tracking-widest text-[#D7E2EA]/70 font-medium">Name</label>
+                <label htmlFor="name" className="text-xs uppercase tracking-widest text-[var(--text-secondary)] font-semibold">
+                  Name
+                </label>
                 <input
                   type="text"
                   id="name"
@@ -139,12 +149,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onNavClick }) =>
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Your Name"
-                  className="w-full bg-transparent border border-[#D7E2EA]/20 rounded-xl px-4 py-3 text-[#D7E2EA] focus:outline-none focus:border-[#BBCCD7] transition-colors duration-200"
+                  className="ios-input w-full px-4 py-3 text-sm"
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="email" className="text-xs uppercase tracking-widest text-[#D7E2EA]/70 font-medium">Email</label>
+                <label htmlFor="email" className="text-xs uppercase tracking-widest text-[var(--text-secondary)] font-semibold">
+                  Email
+                </label>
                 <input
                   type="email"
                   id="email"
@@ -152,12 +164,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onNavClick }) =>
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="your.email@example.com"
-                  className="w-full bg-transparent border border-[#D7E2EA]/20 rounded-xl px-4 py-3 text-[#D7E2EA] focus:outline-none focus:border-[#BBCCD7] transition-colors duration-200"
+                  className="ios-input w-full px-4 py-3 text-sm"
                 />
               </div>
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="message" className="text-xs uppercase tracking-widest text-[#D7E2EA]/70 font-medium">Message</label>
+                <label htmlFor="message" className="text-xs uppercase tracking-widest text-[var(--text-secondary)] font-semibold">
+                  Message
+                </label>
                 <textarea
                   id="message"
                   required
@@ -165,22 +179,16 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onNavClick }) =>
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                   placeholder="How can Menni Kiran Kumar help you?"
-                  className="w-full bg-transparent border border-[#D7E2EA]/20 rounded-xl px-4 py-3 text-[#D7E2EA] focus:outline-none focus:border-[#BBCCD7] transition-colors duration-200 resize-none"
+                  className="ios-input w-full px-4 py-3 text-sm resize-none"
                 />
               </div>
 
               <button
                 type="submit"
-                style={{
-                  background: 'linear-gradient(123deg, #18011F 7%, #B600A8 37%, #7621B0 72%, #BE4C00 100%)',
-                  boxShadow: '0px 4px 4px rgba(181, 1, 167, 0.25), inset 4px 4px 12px #7721B1',
-                  outline: '2px solid white',
-                  outlineOffset: '-3px',
-                }}
-                className="w-full rounded-full text-white font-medium uppercase tracking-widest py-3.5 mt-2 flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+                className="ios-cta w-full rounded-full font-semibold uppercase tracking-widest py-3.5 mt-2 flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer min-h-[44px]"
               >
-                {submitted ? 'Message Sent!' : 'Send Message'}
-                {!submitted && <Send size={16} />}
+                <span data-no-scramble="true">{submitted ? 'Message Sent!' : 'Send Message'}</span>
+                {!submitted && <Send size={16} aria-hidden="true" />}
               </button>
             </form>
           </FadeIn>
