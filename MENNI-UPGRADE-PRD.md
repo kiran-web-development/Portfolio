@@ -98,6 +98,7 @@ Keep React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, Sanity and the exi
 | src/utils/textScramble.ts | Stop mutating real text nodes |
 | src/App.tsx | Remove persisted token; zero seed/new engagement; remove sample reviews |
 | MENNI-UPGRADE-PLAN.md | Implementation notes and remaining work |
+| MENNI-UPGRADE-PRD.md | This product requirements document and complete implementation source appendix |
 
 No package.json dependency changes were made in this branch.
 
