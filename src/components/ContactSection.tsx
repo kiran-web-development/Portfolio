@@ -10,17 +10,17 @@ interface ContactSectionProps {
 
 export const ContactSection: React.FC<ContactSectionProps> = ({ onNavClick }) => {
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
-  const [submitted, setSubmitted] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'opened'>('idle');
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (formData.name && formData.email && formData.message) {
-      setSubmitted(true);
-      setTimeout(() => {
-        setSubmitted(false);
-        setFormData({ name: '', email: '', message: '' });
-      }, 3000);
-    }
+    const subject = encodeURIComponent(`Website enquiry from ${formData.name.trim()}`);
+    const body = encodeURIComponent(
+      `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\n\nMessage:\n${formData.message.trim()}`
+    );
+    // This opens the visitor's configured email app. It does not claim the email was sent.
+    window.location.href = `mailto:${SOCIAL_LINKS.email}?subject=${subject}&body=${body}`;
+    setStatus('opened');
   };
 
   return (
@@ -187,9 +187,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onNavClick }) =>
                 type="submit"
                 className="ios-cta w-full rounded-full font-semibold uppercase tracking-widest py-3.5 mt-2 flex items-center justify-center gap-2 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer min-h-[44px]"
               >
-                <span data-no-scramble="true">{submitted ? 'Message Sent!' : 'Send Message'}</span>
-                {!submitted && <Send size={16} aria-hidden="true" />}
+                <span data-no-scramble="true">{status === 'opened' ? 'Email Draft Opened' : 'Send Message'}</span>
+                {status !== 'opened' && <Send size={16} aria-hidden="true" />}
               </button>
+              {status === 'opened' && (
+                <p role="status" aria-live="polite" className="text-xs text-[var(--text-secondary)]">
+                  Your email app should open with this message ready. Please review and send it there.
+                </p>
+              )}
             </form>
           </FadeIn>
         </div>

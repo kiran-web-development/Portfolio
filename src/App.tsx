@@ -29,7 +29,6 @@ import {
   type AppView,
 } from './utils/routing';
 
-const SESSION_AUTH_KEY = 'kiran_sanity_dashboard_session';
 const THEME_STORAGE_KEY = 'kiran_portfolio_theme';
 
 // Preloaded default blogs to match Menni Kiran Kumar's background
@@ -42,13 +41,10 @@ const DEFAULT_POSTS: BlogPost[] = [
     date: 'Jun 08, 2026',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055451_e317bf2d-28d4-48cc-86b0-6f72f25b6327.png&w=1280&q=85',
     status: 'published',
-    views: 342,
-    likes: 48,
+    views: 0,
+    likes: 0,
     content: `AI-powered analysis of medical images is revolutionizing clinical diagnostics. In this article, we explore how deep learning models are trained on DICOM datasets and how to build a web-based interface using React, Vite, and TypeScript to visualize predictions in real time.\n\nFirst, we tackle DICOM parsing. Since browser environments cannot read raw DICOM headers out of the box, we utilize specialized parsers to extract pixel arrays and metadata (like patient data and pixel spacing). Once parsed, the rendering canvas maps the Hounsfield units to 8-bit grayscale values.\n\nNext, we integrate the computer vision inference layer. We discuss setting up client-side ONNX Runtime Web instances or secure endpoints. The article details how user tasks are logged and managed efficiently in our database to track patient diagnostics history.`,
-    reviews: [
-      { name: 'Dr. Suresh', rating: 5, comment: 'Great outline on DICOM rendering. Very relevant for my research.', date: 'Jun 09, 2026' },
-      { name: 'Anil Kumar', rating: 4, comment: 'Slick UI implementation. Can you share the ONNX runtime configuration?', date: 'Jun 10, 2026' },
-    ],
+    reviews: [],
   },
   {
     id: 'supabase-gallery',
@@ -58,12 +54,10 @@ const DEFAULT_POSTS: BlogPost[] = [
     date: 'May 24, 2026',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055723_5ceda0b8-d9c2-4665-b2e3-83ba19ba76d1.png&w=1280&q=85',
     status: 'published',
-    views: 215,
-    likes: 32,
+    views: 0,
+    likes: 0,
     content: `Authentication and storage management are two core pillars of modern web apps. Let's walk through building KMG Photography Gallery—a collaborative sharing platform where users can create profiles, upload images, and interact in real time.\n\nWe utilize Supabase for authentication and database management. Email/password authentication is wired through standard hook wrappers, giving users a seamless sign-up and session experience. Row-Level Security (RLS) is enabled on our tables to guarantee that only the post owners can edit or delete their uploaded graphics.\n\nFor file uploads, we configure Supabase Storage buckets. The user drags an image, we perform client-side optimization to compress it, upload it via the Supabase SDK, and store the public URL in our media table. High-speed caching is configured to ensure fast loading on grid views.`,
-    reviews: [
-      { name: 'Malli', rating: 5, comment: 'Beautiful integration. Love how you handled compression before uploading.', date: 'May 25, 2026' },
-    ],
+    reviews: [],
   },
   {
     id: 'hackathon-uiux',
@@ -73,14 +67,10 @@ const DEFAULT_POSTS: BlogPost[] = [
     date: 'Apr 15, 2026',
     image: 'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260412_055818_9d062121-ad7e-46b9-999a-1a6a692ef1ee.png&w=1280&q=85',
     status: 'published',
-    views: 410,
-    likes: 65,
+    views: 0,
+    likes: 0,
     content: `In hackathons like Cynosure 2K25, visual appeal and seamless UX make up half the victory. Leading a team of developers requires clear guidelines, wireframing, and interactive visual designs that make the submission stand out.\n\nWe focus on styling foundations: typography, layout, and visual feedback. Using a high-contrast dark theme combined with curated color gradients (such as matching our metallic headers) will wow judges at first glance.\n\nWe discuss how to build rapid prototypes, use Framer Motion for micro-animations that show polished effort, and create clear user flows that communicate product value in under 2 minutes of demonstration.`,
-    reviews: [
-      { name: 'Rajesh M.', rating: 5, comment: 'Winning lead strategies indeed! Our team used similar layout grids.', date: 'Apr 16, 2026' },
-      { name: 'Kavitha P.', rating: 4, comment: 'Simple, effective tips. Color selections are key in visual pitches.', date: 'Apr 17, 2026' },
-      { name: 'Ganesh', rating: 5, comment: 'A complete masterclass for Cynosure competitors!', date: 'Apr 18, 2026' },
-    ],
+    reviews: [],
   },
 ];
 
@@ -118,18 +108,6 @@ function getInitialReducedMotion(): boolean {
   }
 }
 
-function loadSavedSession(): DashboardAuthSession | null {
-  try {
-    const raw = sessionStorage.getItem(SESSION_AUTH_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (parsed?.token && parsed?.user?.id) return parsed;
-  } catch {
-    // Ignore malformed session storage
-  }
-  return null;
-}
-
 function App() {
   const initialRoute = parseRouteFromLocation(window.location.pathname);
   const [currentView, setCurrentView] = useState<AppView>(initialRoute.view);
@@ -143,7 +121,7 @@ function App() {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [motionPaused, setMotionPaused] = useState<boolean>(getInitialReducedMotion);
 
-  const [authSession, setAuthSession] = useState<DashboardAuthSession | null>(loadSavedSession);
+  const [authSession, setAuthSession] = useState<DashboardAuthSession | null>(null);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [cmsNotice, setCmsNotice] = useState<string | null>(null);
@@ -279,7 +257,6 @@ function App() {
       const user = await verifySanityToken(token);
       const nextSession: DashboardAuthSession = { user, token: token.trim() };
       setAuthSession(nextSession);
-      sessionStorage.setItem(SESSION_AUTH_KEY, JSON.stringify(nextSession));
       setCmsNotice('Authenticated with Sanity CMS. Live dashboard writes enabled.');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : null;
@@ -294,7 +271,6 @@ function App() {
   const handleSignOut = () => {
     setAuthSession(null);
     setCmsNotice(null);
-    sessionStorage.removeItem(SESSION_AUTH_KEY);
   };
 
   const handleScrollToContact = () => {
@@ -354,8 +330,8 @@ function App() {
     const post: BlogPost = {
       ...newPost,
       id: slug,
-      views: Math.floor(Math.random() * 50) + 10,
-      likes: Math.floor(Math.random() * 5) + 2,
+      views: 0,
+      likes: 0,
       reviews: [],
       date: new Date().toLocaleDateString('en-US', {
         year: 'numeric',

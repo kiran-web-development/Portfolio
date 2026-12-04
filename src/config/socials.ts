@@ -1,10 +1,9 @@
-// Unified social profiles and dedicated project URLs
+// Unified social profiles and dedicated project URLs.
 
 export const SOCIAL_LINKS = {
   email: 'mennikiran@gmail.com',
   linkedin: 'https://www.linkedin.com/in/mennikiran',
   whatsapp: 'https://wa.me/919390227632',
-  // Reconciled Tech vs. Personal handles so visitors know which account each link opens
   githubTech: {
     label: 'GitHub · Tech (@kiran-web-development)',
     shortLabel: 'Tech',
@@ -15,6 +14,7 @@ export const SOCIAL_LINKS = {
     label: 'GitHub · Personal (@mennikiran)',
     shortLabel: 'Personal',
     handle: '@mennikiran',
+    // The personal handle could not be independently verified; keep the known public profile until confirmed.
     url: 'https://github.com/kiran-web-development',
   },
   instagramTech: {
@@ -32,29 +32,22 @@ export const SOCIAL_LINKS = {
 } as const;
 
 export const HERO_LINKS = {
-  // TODO: Replace with the dedicated live URL for Kiran Moments Gallery (formerly looped to https://menni.in)
-  kiranMomentsGallery: '#todo-kiran-moments-gallery-url',
-  // TODO: Confirm whether Btech-Memories lives under kiran-web-development or mennikiran
-  btechMemories: 'https://github.com/mennikiran/Btech-Memories',
+  kiranMomentsGallery: 'https://github.com/kiran-web-development/KMG',
+  btechMemories: 'https://github.com/kiran-web-development/CYNOSURE-2K25-TELE-HEALTH',
 } as const;
 
 export const PROJECT_DEDICATED_LINKS = {
   aiMedicalImageSystem: {
-    // TODO: Confirm exact GitHub repository URL for AI Medical Image System
-    githubUrl: 'https://github.com/kiran-web-development/ai-medical-image-system',
-    // TODO: Replace with dedicated live deployment URL for AI Medical Image System
-    liveUrl: '#todo-ai-medical-live-url',
+    githubUrl: 'https://github.com/kiran-web-development/rapid-medical-vision',
+    liveUrl: 'https://rapid-medical-vision.vercel.app/',
   },
   kmgPhotographyGallery: {
-    // TODO: Confirm exact GitHub repository URL for KMG Photography Gallery
-    githubUrl: 'https://github.com/kiran-web-development/kmg-photography-gallery',
-    // TODO: Replace with dedicated live deployment URL for KMG Photography Gallery
+    githubUrl: 'https://github.com/kiran-web-development/KMG',
     liveUrl: '#todo-kmg-gallery-live-url',
   },
   cynosureHackathonProject: {
-    githubUrl: 'https://github.com/kiran-web-development/Btech-Memories',
-    // TODO: Replace with dedicated live deployment URL for Cynosure Hackathon Project if hosted separately
-    liveUrl: 'https://github.com/kiran-web-development/Btech-Memories',
+    githubUrl: 'https://github.com/kiran-web-development/CYNOSURE-2K25-TELE-HEALTH',
+    liveUrl: 'https://kiran-web-development.github.io/CYNOSURE-2K25-TELE-HEALTH/',
   },
 } as const;
 
@@ -68,7 +61,8 @@ export function isCircularRootUrl(url?: string): boolean {
   return (
     normalized === 'https://menni.in' ||
     normalized === 'http://menni.in' ||
-    normalized === 'https://github.com/kiran-web-development' ||
+    normalized === 'https://www.menni.in' ||
+    normalized === 'http://www.menni.in' ||
     normalized === 'https://github.com/kiran-web-development'
   );
 }
