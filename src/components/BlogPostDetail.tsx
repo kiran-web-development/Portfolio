@@ -60,15 +60,12 @@ export const BlogPostDetail: React.FC<BlogPostDetailProps> = ({
 
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (contactName.trim() && contactEmail.trim() && contactMsg.trim()) {
-      setContactSubmitted(true);
-      setTimeout(() => {
-        setContactSubmitted(false);
-        setContactName('');
-        setContactEmail('');
-        setContactMsg('');
-      }, 3000);
-    }
+    const subject = encodeURIComponent(`Question about: ${post.title}`);
+    const body = encodeURIComponent(
+      `Name: ${contactName.trim()}\nEmail: ${contactEmail.trim()}\n\nMessage:\n${contactMsg.trim()}`
+    );
+    window.location.href = `mailto:mennikiran@gmail.com?subject=${subject}&body=${body}`;
+    setContactSubmitted(true);
   };
 
   const paragraphs = post.content.split('\n\n').filter(Boolean);
@@ -226,9 +223,14 @@ export const BlogPostDetail: React.FC<BlogPostDetailProps> = ({
                 type="submit"
                 className="ios-cta w-full py-2.5 rounded-full font-semibold text-xs uppercase tracking-widest active:scale-95 transition-all flex items-center justify-center gap-1.5 cursor-pointer min-h-[44px]"
               >
-                <span data-no-scramble="true">{contactSubmitted ? 'Message Sent!' : 'Send Query'}</span>
+                <span data-no-scramble="true">{contactSubmitted ? 'Email Draft Opened' : 'Send Query'}</span>
                 {!contactSubmitted && <Send size={12} aria-hidden="true" />}
               </button>
+              {contactSubmitted && (
+                <p role="status" aria-live="polite" className="text-xs text-[var(--text-secondary)]">
+                  Your email app should open with this message ready. Review and send it there.
+                </p>
+              )}
             </form>
           </FadeIn>
 
